@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meu funcionamento atual</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#FAF6F3;color:#1A2E4A;font:16px Calibri,Arial,sans-serif}main{max-width:700px;margin:auto;padding:24px}h1,h2{font-family:Georgia;font-weight:normal}h1{text-align:center}header{position:sticky;top:0;background:white;padding:14px;z-index:2}progress{width:100%;accent-color:#B8922A}section,article{background:white;border-radius:14px;padding:20px;margin:16px 0}label{display:block;margin:12px 0}textarea,input,select{font:inherit;max-width:100%;padding:10px;border:1px solid #c9bda9;border-radius:8px}textarea{width:100%;min-height:75px}button{background:#1A2E4A;color:white;border:0;border-radius:24px;padding:12px 20px;margin:5px;cursor:pointer;font:inherit}small{color:#666}fieldset{border:0;border-bottom:1px solid #e5e0da;padding:12px 0}legend{font-weight:bold} .choices{display:flex;flex-wrap:wrap;gap:5px}.choices label{border:1px solid #B8922A;border-radius:8px;padding:8px;flex:1;min-width:85px;font-size:13px}.bar{background:#e5e0da;height:12px;border-radius:8px}.fill{background:#B8922A;height:100%;border-radius:8px}footer{text-align:center;color:#777;padding:20px}@media print{button,header,.noPrint{display:none}body{background:white}section{break-inside:avoid}}</style>
+</head>
+<body>
+<header>
+<span id="status">
+</span>
+<progress id="progress">
+</progress>
+</header>
+<main>
+<h1>Meu funcionamento atual</h1>
+<p style="text-align:center;color:#96751d">DESTRAVA MENTE • MAPA 01</p>
+<section>
+<p>Considere os últimos 30 dias nas perguntas de frequência. Não há respostas certas. Você pode deixar perguntas sem resposta.</p>
+<small>Questionário autoral exploratório, não validado. Não é teste psicológico nem serviço de emergência. Não informe nomes ou documentos. Nesta versão de teste, use somente dados fictícios.</small>
+<label>Código do participante <input id="code" placeholder="Ex.: DEMO01">
+</label>
+</section>
+<section>
+<h2 id="stage">
+</h2>
+<div id="questions">
+</div>
+<button id="back" type="button">Voltar</button>
+<button id="nextButton" type="button">Próximo</button>
+</section>
+<section id="finish" hidden>
+<h2>Revisão e exportação</h2>
+<p>Você pode voltar para revisar. O arquivo contém suas respostas e não é enviado automaticamente.</p>
+<button id="saveButton" type="button">Salvar respostas</button>
+</section>
+</main>
+<footer>Lívia Melo | Destrava Mente • Protótipo clínico 2.0</footer>
+<noscript>
+<p style="padding:20px">Este mapa precisa de JavaScript. Abra em um navegador, não na prévia de arquivos.</p>
+</noscript>
+<script>const blocks=[["História e demanda", "open", ["O que motivou sua procura agora?", "Houve encaminhamento? Qual a demanda?", "Quando começaram as dificuldades?", "Como era seu funcionamento na infância e adolescência?", "Em quais situações melhora ou piora?", "Quais condições de saúde e medicamentos utiliza?", "Como é seu consumo de álcool, cafeína e outras substâncias?", "Já realizou tratamento ou avaliação?", "O que espera compreender?"]], ["Atenção", "freq", ["Perco o fio de conversas.", "Preciso reler textos.", "Distraio-me durante tarefas.", "Cometo erros por distração."]], ["Memória", "freq", ["Esqueço compromissos.", "Perco objetos.", "Esqueço o que pretendia fazer.", "Tenho dificuldade de lembrar informações recentes."]], ["Organização e execução", "freq", ["Tenho dificuldade de iniciar tarefas.", "Adio tarefas importantes.", "Tenho dificuldade de estabelecer prioridades.", "Subestimo o tempo necessário.", "Deixo tarefas incompletas.", "Tenho dificuldade de adaptar planos."]], ["Emoções", "freq", ["Preocupações interferem na rotina.", "Sinto tensão difícil de aliviar.", "Tenho pouco interesse em atividades habituais.", "Sinto tristeza ou desânimo.", "Tenho dificuldade de recuperar a calma.", "Sinto irritabilidade."]], ["Sono e energia", "freq", ["Acordo sem descanso.", "Tenho dificuldade para iniciar ou manter o sono.", "Sinto sonolência durante o dia.", "Sinto exaustão mental."]], ["Impacto funcional", "freq", ["Tenho dificuldades no trabalho ou estudo.", "Tenho dificuldades nas responsabilidades domésticas.", "Minhas dificuldades interferem nos relacionamentos.", "Tenho dificuldade de cuidar da minha rotina pessoal."]], ["Recursos e prioridades", "open", ["O que ajuda você a funcionar melhor?", "Quais são suas principais habilidades?", "Qual mudança faria mais diferença agora?"]]];const map=1;let step=0;const answers={};const $=id=>document.getElementById(id);function render(){let [title,type,qs]=blocks[step];$('stage').textContent=title;$('status').textContent=`Etapa ${step+1} de ${blocks.length}`;$('progress').value=Object.keys(answers).length;$('progress').max=blocks.reduce((n,b)=>n+b[2].length,0);$('questions').replaceChildren();qs.forEach((q,i)=>{let key=step+'_'+i;let f=document.createElement('fieldset'),l=document.createElement('legend');l.textContent=q;f.append(l);if(type==='open'){let t=document.createElement('textarea');t.value=answers[key]??'';t.oninput=()=>{if(t.value.trim())answers[key]=t.value;else delete answers[key];update()};f.append(t)}else{let d=document.createElement('div');d.className='choices';['Nunca','Raramente','Às vezes','Frequentemente','Quase sempre','Não se aplica / prefiro não responder'].forEach((s,j)=>{let l=document.createElement('label'),r=document.createElement('input');r.type='radio';r.name=key;r.checked=answers[key]===j;r.onchange=()=>{answers[key]=j;update()};l.append(r,document.createTextNode(s));d.append(l)});f.append(d)}$('questions').append(f)});$('back').disabled=step===0;$('nextButton').textContent=step===blocks.length-1?'Finalizar':'Próximo';update()}function update(){$('progress').value=Object.keys(answers).length}function advanceStep(){if(step<blocks.length-1){step++;render();scrollTo(0,0)}else{$('finish').hidden=false;$('finish').scrollIntoView()}}function save(){let id=$('code').value.trim();if(!id){alert('Informe o código fornecido pela profissional.');return}let data={version:1,map,id,blocks,answers};let u=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));let a=document.createElement('a');a.href=u;a.download='mapa-'+map+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}$('nextButton').addEventListener('click',advanceStep);$('back').addEventListener('click',()=>{if(step>0){step--;$('finish').hidden=true;render();window.scrollTo(0,0)}});$('saveButton').addEventListener('click',save);render();</script>
+</body>
+</html>
